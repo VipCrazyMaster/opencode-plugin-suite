@@ -1,7 +1,5 @@
 # opencode-plugin-suite
 
-**OpenCode 2.x 插件套装 / OpenCode 2.x plugin suite** — maintained by [VipCrazyMaster](https://github.com/VipCrazyMaster).
-
 [中文](#中文说明) · [English](#english)
 
 ---
