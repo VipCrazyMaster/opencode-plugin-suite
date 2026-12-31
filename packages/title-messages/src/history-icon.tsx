@@ -5,4 +5,3 @@
  * a fixed two cells so the glyph's right half is never clipped or overlapped by adjacent UI.
  */
 export const HISTORY_ICON_GLYPH = "\u23F1\uFE0E"
-export const HISTORY_ICON_SLOT_WIDTH = 2
