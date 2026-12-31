@@ -15,7 +15,7 @@ import {
   pressPulse,
   stepProgress,
 } from "../src/animation"
-import { HISTORY_ICON_GLYPH } from "../src/history-icon"
+import { HISTORY_ICON_GLYPH, HISTORY_ICON_SLOT_WIDTH } from "../src/history-icon"
 
 describe("animation helpers", () => {
   test("clamp01 and lerp handle bounds and interpolation", () => {
@@ -89,7 +89,8 @@ describe("animation helpers", () => {
     expect(brightenColor("#ffffff", 1).toInts()).toEqual([255, 255, 255, 255])
   })
 
-  test("stopwatch glyph uses the text-presentation stopwatch code points", () => {
+  test("stopwatch glyph uses the text-presentation stopwatch code points in a two-cell slot", () => {
     expect(HISTORY_ICON_GLYPH).toBe("\u23F1\uFE0E")
+    expect(HISTORY_ICON_SLOT_WIDTH).toBe(2)
   })
 })

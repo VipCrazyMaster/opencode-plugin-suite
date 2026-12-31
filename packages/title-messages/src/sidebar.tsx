@@ -23,7 +23,7 @@ import {
 } from "./animation"
 import { leftClick } from "./click"
 import { createHistoryStore } from "./history"
-import { HISTORY_ICON_GLYPH } from "./history-icon"
+import { HISTORY_ICON_GLYPH, HISTORY_ICON_SLOT_WIDTH } from "./history-icon"
 import {
   findNativeSidebarChrome,
   hideNativeSidebarScrollbar,
@@ -423,6 +423,7 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
           <box
             id="title-messages.clock-icon"
             flexShrink={0}
+            width={HISTORY_ICON_SLOT_WIDTH}
             height={1}
             backgroundColor={iconBackground()}
           >

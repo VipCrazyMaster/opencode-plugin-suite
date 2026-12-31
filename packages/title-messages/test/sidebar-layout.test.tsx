@@ -5,7 +5,7 @@ import type { Plugin } from "@opencode/plugin/tui"
 import type { TestRenderer } from "@opentui/core/testing"
 import { For, Show, createSignal } from "solid-js"
 import { testRender } from "@opentui/solid"
-import { HISTORY_ICON_GLYPH } from "../src/history-icon"
+import { HISTORY_ICON_GLYPH, HISTORY_ICON_SLOT_WIDTH } from "../src/history-icon"
 
 const { default: plugin } = await import("../tui")
 
@@ -262,8 +262,9 @@ function SimulatedHostSidebar(props: {
 }
 
 describe("title-messages simulated host sidebar (width 42)", () => {
-  test("uses ⏱︎ (U+23F1 U+FE0E) in an auto-sized icon slot", () => {
+  test("uses ⏱︎ (U+23F1 U+FE0E) in a fixed two-cell icon slot", () => {
     expect(HISTORY_ICON_GLYPH).toBe("\u23F1\uFE0E")
+    expect(HISTORY_ICON_SLOT_WIDTH).toBe(2)
   })
 
   test("collapsed layout, cross-fade animation, panel reveal and clean collapse", async () => {
@@ -324,7 +325,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(collapsed.clockY).toBe(1)
       expect(clock.height).toBe(1)
       expect(collapsed.clockRight).toBe(37)
-      expect(collapsed.iconWidth).toBe(glyph.width)
+      expect(collapsed.iconWidth).toBe(HISTORY_ICON_SLOT_WIDTH)
       // The icon slot's right edge matches the MCP/SKILL settings gear column (col 37).
       expect(collapsed.iconRight).toBe(37)
       expect(icon.height).toBe(1)
@@ -542,12 +543,12 @@ describe("title-messages simulated host sidebar (width 42)", () => {
         width: initial.icon.width as number,
         right: (initial.icon.x + initial.icon.width - 1) as number,
       }
-      expect(initialIcon.width).toBe(initial.glyph.width)
+      expect(initialIcon.width).toBe(HISTORY_ICON_SLOT_WIDTH)
       expect(visibleTexts(initial.clock)).toEqual(["19", HISTORY_ICON_GLYPH])
       expect(initial.count.x).toBeLessThan(initial.icon.x)
       expect(initial.glyph.plainText).toBe(HISTORY_ICON_GLYPH)
-      // The icon box auto-sizes to the host's measurement of the glyph, so no placeholder cell remains.
-      expect(initial.icon.width).toBe(initial.glyph.width)
+      expect(initial.icon.width).toBe(HISTORY_ICON_SLOT_WIDTH)
+      expect(initial.glyph.width).toBeLessThanOrEqual(HISTORY_ICON_SLOT_WIDTH)
       expect(initial.glyph.x).toBe(initial.icon.x)
       expect(initial.glyph.x + initial.glyph.width - 1).toBe(initialIcon.right)
       expect(lines[1]!).toContain(`19 ${HISTORY_ICON_GLYPH}`)
@@ -678,7 +679,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       const { clock, icon, glyph } = clockParts(view)
       expect(clock.y).toBe(1)
       expect(clock.height).toBe(1)
-      expect(icon.width).toBe(glyph.width)
+      expect(icon.width).toBe(HISTORY_ICON_SLOT_WIDTH)
       expect(lines[1]!.slice(0, 2)).toBe("  ")
       // The truncated title fills its columns up to the gap before the clock control.
       expect(lines[1]!.slice(2, clock.x).trim().length).toBeGreaterThan(0)
