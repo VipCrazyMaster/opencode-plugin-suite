@@ -6,16 +6,11 @@
 
 ---
 
-## 中文说明
-
-使用 OpenCode 时，你只需要安装 **opencode-plugin-suite** 套装，就能一站式满足你在 TUI 中对历史会话、上下文占用、MCP 与 Skills 的统筹管理，以及实时 Token 速度、当前会话 Tokens 和缓存命中率等需求。建议搭配 **OMO-Slim** 在 **PyCharm** 中使用，借助 PyCharm 的 MCP 工具进一步节省 Token。
-
-旧版的单插件仓库已停止维护并归档；现在所有插件统一放在本仓库的 `packages/` 目录下，共享同一个发布与问题追踪入口。
-
-### 界面预览
+## 界面预览 / Screenshots
 
 <p align="center">
-  <a href="assets/bottom-bar-cache-tps.jpg"><img src="assets/bottom-bar-cache-tps.jpg" width="100%" alt="底栏：缓存命中率、当前会话 Tokens、首 Token 耗时与实时 Token 速度"></a>
+  <a href="assets/bottom-bar-cache-tps.jpg"><img src="assets/bottom-bar-cache-tps.jpg" width="100%" alt="底部状态栏：缓存命中率、当前会话 Tokens、首 Token 耗时与实时 Token 速度"></a><br/>
+  <sub><b>底部状态栏 / Bottom status bar</b> — 缓存命中率、当前会话 Tokens、首 Token 耗时与实时 Token 速度 / Cache hit rate, session tokens, TTFT and live token speed.</sub>
 </p>
 
 <table align="center">
@@ -35,14 +30,20 @@
 </table>
 
 <p align="center">
-  <a href="assets/automation-sidebar.png"><img src="assets/automation-sidebar.png" width="70%" alt="Automations 侧栏：状态、下次触发时间、刷新与新建控件"></a><br/>
+  <a href="assets/automation-sidebar.png"><img src="assets/automation-sidebar.png" width="72%" alt="定时任务侧栏：状态、下次触发时间、刷新与新建控件"></a><br/>
   <sub><b>定时任务侧栏 / Automations sidebar</b> — 目录级任务列表、状态标记、下次触发时间/上次结果、刷新与新建。</sub>
 </p>
 
 <p align="center">
-  <a href="assets/automation-settings.png"><img src="assets/automation-settings.png" width="70%" alt="定时任务设置：自动隐藏、折叠、显示已完成、语言与最大显示行数"></a><br/>
+  <a href="assets/automation-settings.png"><img src="assets/automation-settings.png" width="72%" alt="定时任务设置：自动隐藏、折叠、显示已完成、语言与最大显示行数"></a><br/>
   <sub><b>定时任务设置 / Automation settings</b> — 自动隐藏、折叠、显示已完成、界面语言、最大显示行数与确认删除。</sub>
 </p>
+
+## 中文说明
+
+使用 OpenCode 时，你只需要安装 **opencode-plugin-suite** 套装，就能一站式满足你在 TUI 中对历史会话、上下文占用、MCP 与 Skills 的统筹管理，以及实时 Token 速度、当前会话 Tokens 和缓存命中率等需求。建议搭配 **OMO-Slim** 在 **PyCharm** 中使用，借助 PyCharm 的 MCP 工具进一步节省 Token。
+
+旧版的单插件仓库已停止维护并归档；现在所有插件统一放在本仓库的 `packages/` 目录下，共享同一个发布与问题追踪入口。
 
 ### 插件包
 
@@ -148,38 +149,6 @@ cd packages/cache-and-tps && npm run typecheck && npm test && npm run build
 With **opencode-plugin-suite**, a single plugin suite gives you unified TUI management for session history, context usage, MCP and Skills, plus real-time token speed, current-session tokens and cache hit rate. Pair it with **OMO-Slim** inside **PyCharm** and use PyCharm's MCP tools to save even more tokens.
 
 The former one-plugin-one-repository projects are retired and archived. All plugins now live under `packages/` in this repository, sharing one release and issue-tracking home.
-
-### Screenshots
-
-<p align="center">
-  <a href="assets/bottom-bar-cache-tps.jpg"><img src="assets/bottom-bar-cache-tps.jpg" width="100%" alt="Bottom bar: cache hit rate, session tokens, TTFT and live token speed"></a>
-</p>
-
-<table align="center">
-<tr>
-<td valign="top" width="55%">
-  <a href="assets/sidebar-overview.png"><img src="assets/sidebar-overview.png" width="100%" alt="Sidebar overview: fixed title, Context usage, MCP/SKILL bar and skills list"></a><br/>
-  <sub><b>Sidebar overview</b> — fixed title/message entry, Context progress, MCP/SKILL bar and skills list.</sub>
-  <br/><br/>
-  <a href="assets/skills-manager.png"><img src="assets/skills-manager.png" width="100%" alt="Skills manager: MCP / Skill / Filter / Settings"></a><br/>
-  <sub><b>Skills manager</b> — MCP, Skill, Filter and Settings pages.</sub>
-</td>
-<td valign="top" width="45%">
-  <a href="assets/session-messages.png"><img src="assets/session-messages.png" width="100%" alt="Session Messages: searchable inline message history with jump"></a><br/>
-  <sub><b>Session Messages</b> — date groups, numbering, search filtering, keyboard/mouse selection and jump to any user message.</sub>
-</td>
-</tr>
-</table>
-
-<p align="center">
-  <a href="assets/automation-sidebar.png"><img src="assets/automation-sidebar.png" width="70%" alt="Automations 侧栏：状态、下次触发时间、刷新与新建控件"></a><br/>
-  <sub><b>定时任务侧栏 / Automations sidebar</b> — 目录级任务列表、状态标记、下次触发时间/上次结果、刷新与新建。</sub>
-</p>
-
-<p align="center">
-  <a href="assets/automation-settings.png"><img src="assets/automation-settings.png" width="70%" alt="定时任务设置：自动隐藏、折叠、显示已完成、语言与最大显示行数"></a><br/>
-  <sub><b>定时任务设置 / Automation settings</b> — 自动隐藏、折叠、显示已完成、界面语言、最大显示行数与确认删除。</sub>
-</p>
 
 ### Packages
 
