@@ -291,8 +291,11 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
   const iconForeground = () =>
     brightenColor(props.open() || clockHovered() ? theme().text.base : theme().text.muted, pressLevel() * 0.35)
   const iconBackground = () => {
-    const active = fadeColor(theme().background.raised.max, progress())
-    return mixColor(active, theme().text.base, pressLevel() * 0.18)
+    const p = progress()
+    // Keep the collapsed icon slot truly transparent (undefined, not an RGBA with alpha 0):
+    // some hosts paint a defined background color even at alpha 0 after it was non-zero.
+    if (p <= 0) return undefined
+    return fadeColor(theme().background.raised.max, p)
   }
 
   return (

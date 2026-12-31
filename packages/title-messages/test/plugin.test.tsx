@@ -554,14 +554,15 @@ describe("title-messages plugin", () => {
       await view.mockMouse.pressDown(cx, cy)
       await sleep(50)
       await tick(view)
-      // Press glow uses color only: the icon stays put and gains a faint bright background.
+      // Press glow uses the icon foreground only while collapsed: the icon stays put and
+      // no background block is painted before the button is expanded.
       expect(clockNode(view).x).toBe(before.clockX)
       expect(clockNode(view).width).toBe(before.clockWidth)
       expect(clockIconNode(view).x).toBe(before.iconX)
       expect(clockIconNode(view).y).toBe(before.iconY)
       expect(clockIconNode(view).width).toBe(before.iconWidth)
       expect(textNodeById(view, "title-messages.clock-glyph").fg.toInts()[0]).toBeGreaterThan(before.foreground[0] as number)
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBeGreaterThan(0)
+      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
       expect(view.captureCharFrame()).not.toContain("Search messages...")
       expect(view.renderer.root.findDescendantById("title-messages.panel-reveal")).toBeUndefined()
 
