@@ -108,6 +108,30 @@ OpenCode 还支持原生禁用指令：在 `plugins` 数组中对应 package 条
 
 `omo-model-sync` 是 server 插件而不是 TUI 槽位插件，停用它需要移除/改名 `~/.config/opencode/plugins/omo-model-sync`（或指向 `packages/omo-model-sync` 的软链），而不是 TUI 的 `plugins` 指令。
 
+### npm 安装（单包套装）
+
+推荐直接安装 npm 单包（同时提供 `./tui` 聚合 6 个 TUI 插件和 `.`/`./server` 的 `omo-model-sync` server 插件）：
+
+```bash
+opencode plugin add opencode-plugin-suite@latest
+```
+
+或在 `~/.config/opencode/cli.json` 的 `plugins` 中加入：
+
+```json
+{
+  "package": "opencode-plugin-suite",
+  "options": {
+    "disabled": ["title-messages"],
+    "plugins": {
+      "local.sidebar.automation": { "locale": "zh" }
+    }
+  }
+}
+```
+
+单包模式下用 `options.disabled` 按 plugin id 关闭单个 TUI 插件（如 `title-messages`、`local.sidebar.smart-todo`、`local.sidebar.automation`、`opencode-skills-mcp-tui`、`streetturtle.context-progress`、`opencode-cache-and-tps`），用 `options.plugins.<id>` 传单插件选项。多包本地路径安装仍可使用下文的 `"-<plugin-id>"` 原生禁用指令。
+
 ### 本地配置
 
 在 `~/.config/opencode/cli.json` 中把 `package` 指向本仓库的包目录（请把 `/path/to/opencode-plugin-suite` 替换成你的实际克隆路径），例如：
@@ -212,6 +236,30 @@ This keeps the title package configured but disables only the title plugin; remo
 | `omo-model-sync` | `omo-model-sync` | server plugin loaded from `~/.config/opencode/plugins/omo-model-sync` |
 
 `omo-model-sync` is a server plugin, not a TUI slot plugin. Disable it by removing/renaming `~/.config/opencode/plugins/omo-model-sync` (or the symlink to `packages/omo-model-sync`) instead of using a TUI `plugins` directive.
+
+### npm installation (single-package suite)
+
+Install the single npm package (it ships `./tui` aggregating the six TUI plugins and `.`/`./server` for the `omo-model-sync` server plugin):
+
+```bash
+opencode plugin add opencode-plugin-suite@latest
+```
+
+Or add it to `~/.config/opencode/cli.json`:
+
+```json
+{
+  "package": "opencode-plugin-suite",
+  "options": {
+    "disabled": ["title-messages"],
+    "plugins": {
+      "local.sidebar.automation": { "locale": "zh" }
+    }
+  }
+}
+```
+
+In single-package mode, disable individual TUI plugins by plugin id via `options.disabled` (`title-messages`, `local.sidebar.smart-todo`, `local.sidebar.automation`, `opencode-skills-mcp-tui`, `streetturtle.context-progress`, `opencode-cache-and-tps`), and pass per-plugin options under `options.plugins.<id>`. Multi-package local-path installs can still use the native `"-<plugin-id>"` directives below.
 
 ### Local OpenCode configuration
 
