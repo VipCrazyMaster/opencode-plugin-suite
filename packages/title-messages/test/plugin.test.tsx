@@ -399,7 +399,7 @@ describe("title-messages plugin", () => {
     expect(listeners.size).toBe(0)
   })
 
-  test("sidebar entry is collapsed by default with title at column 0 and 24 ⏱︎ label", async () => {
+  test("sidebar entry is collapsed by default with title at column 0 and 24 ◷ label", async () => {
     const created = new Date(2026, 11, 30, 9, 0, 0, 0).getTime()
     const many = Array.from({ length: 24 }, (_, index) => user(`m${index + 1}`, `message ${index + 1}`, created + index))
     const { ctx, env } = makePluginCtx({
@@ -852,7 +852,7 @@ describe("title-messages plugin", () => {
       expect(lineWith(afterUnmount, "Beta")).toContain(collapsedLabel(3))
       expect(lineWith(afterUnmount, "Gamma")).toContain(collapsedLabel(0))
 
-      // Delayed server history for the third sidebar updates it from 0 ⏱︎ to 4 ⏱︎ independently.
+      // Delayed server history for the third sidebar updates it from 0 ◷ to 4 ◷ independently.
       resolveGamma({ data: gammaServer, cursor: {} })
       await tickTwice(view)
       const afterFetch = view.captureCharFrame()

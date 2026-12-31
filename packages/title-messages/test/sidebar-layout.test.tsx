@@ -262,9 +262,9 @@ function SimulatedHostSidebar(props: {
 }
 
 describe("title-messages simulated host sidebar (width 42)", () => {
-  test("uses ⏱︎ (U+23F1 U+FE0E) in a fixed two-cell icon slot", () => {
-    expect(HISTORY_ICON_GLYPH).toBe("\u23F1\uFE0E")
-    expect(HISTORY_ICON_SLOT_WIDTH).toBe(2)
+  test("uses ◷ (U+25F7) in a native single-cell icon slot", () => {
+    expect(HISTORY_ICON_GLYPH).toBe("\u25F7")
+    expect(HISTORY_ICON_SLOT_WIDTH).toBe(1)
   })
 
   test("collapsed layout, cross-fade animation, panel reveal and clean collapse", async () => {

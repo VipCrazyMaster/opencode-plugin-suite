@@ -89,8 +89,8 @@ describe("animation helpers", () => {
     expect(brightenColor("#ffffff", 1).toInts()).toEqual([255, 255, 255, 255])
   })
 
-  test("stopwatch glyph uses the text-presentation stopwatch code points in a two-cell slot", () => {
-    expect(HISTORY_ICON_GLYPH).toBe("\u23F1\uFE0E")
-    expect(HISTORY_ICON_SLOT_WIDTH).toBe(2)
+  test("clock glyph uses Menlo native single-cell U+25F7", () => {
+    expect(HISTORY_ICON_GLYPH).toBe("\u25F7")
+    expect(HISTORY_ICON_SLOT_WIDTH).toBe(1)
   })
 })
