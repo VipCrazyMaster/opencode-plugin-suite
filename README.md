@@ -10,7 +10,7 @@
 
 使用 OpenCode 时，你只需要安装 **opencode-plugin-suite** 套装，就能一站式满足你在 TUI 中对历史会话、上下文占用、MCP 与 Skills 的统筹管理，以及实时 Token 速度、当前会话 Tokens 和缓存命中率等需求。建议搭配 **OMO-Slim** 在 **PyCharm** 中使用，借助 PyCharm 的 MCP 工具进一步节省 Token。
 
-旧版的单插件仓库已停止维护并归档；现在所有插件统一放在本仓库的 `packages/` 目录下，共享同一个发布与问题追踪入口。当前套件统一版本为 **v2.0.0**。
+旧版的单插件仓库已停止维护并归档；现在所有插件统一放在本仓库的 `packages/` 目录下，共享同一个发布与问题追踪入口。
 
 ### 界面预览
 
@@ -57,8 +57,8 @@ OpenCode 还支持原生禁用指令：在 `plugins` 数组中对应 package 条
 ```json
 {
   "plugins": [
-    { "package": "/Users/crazymaster/dev/opencode-plugin-suite/packages/title-messages", "options": {} },
-    { "package": "/Users/crazymaster/dev/opencode-plugin-suite/packages/cache-and-tps", "options": { "enabled": true } },
+    { "package": "/path/to/opencode-plugin-suite/packages/title-messages", "options": {} },
+    { "package": "/path/to/opencode-plugin-suite/packages/cache-and-tps", "options": { "enabled": true } },
     "-title-messages"
   ]
 }
@@ -80,11 +80,11 @@ OpenCode 还支持原生禁用指令：在 `plugins` 数组中对应 package 条
 
 ### 本地配置
 
-在 `~/.config/opencode/cli.json` 中把 `package` 指向本仓库的包目录，例如：
+在 `~/.config/opencode/cli.json` 中把 `package` 指向本仓库的包目录（请把 `/path/to/opencode-plugin-suite` 替换成你的实际克隆路径），例如：
 
 ```json
 {
-  "package": "/Users/crazymaster/dev/opencode-plugin-suite/packages/skills-mcp",
+  "package": "/path/to/opencode-plugin-suite/packages/skills-mcp",
   "options": {}
 }
 ```
@@ -119,7 +119,7 @@ cd packages/cache-and-tps && npm run typecheck && npm test && npm run build
 
 With **opencode-plugin-suite**, a single plugin suite gives you unified TUI management for session history, context usage, MCP and Skills, plus real-time token speed, current-session tokens and cache hit rate. Pair it with **OMO-Slim** inside **PyCharm** and use PyCharm's MCP tools to save even more tokens.
 
-The former one-plugin-one-repository projects are retired and archived. All plugins now live under `packages/` in this repository, sharing one release and issue-tracking home. The current unified suite version is **v2.0.0**.
+The former one-plugin-one-repository projects are retired and archived. All plugins now live under `packages/` in this repository, sharing one release and issue-tracking home.
 
 ### Screenshots
 
@@ -166,8 +166,8 @@ OpenCode also supports native disable directives. Put a `"-<plugin-id>"` directi
 ```json
 {
   "plugins": [
-    { "package": "/Users/crazymaster/dev/opencode-plugin-suite/packages/title-messages", "options": {} },
-    { "package": "/Users/crazymaster/dev/opencode-plugin-suite/packages/cache-and-tps", "options": { "enabled": true } },
+    { "package": "/path/to/opencode-plugin-suite/packages/title-messages", "options": {} },
+    { "package": "/path/to/opencode-plugin-suite/packages/cache-and-tps", "options": { "enabled": true } },
     "-title-messages"
   ]
 }
@@ -189,11 +189,11 @@ This keeps the title package configured but disables only the title plugin; remo
 
 ### Local OpenCode configuration
 
-Point `package` entries in `~/.config/opencode/cli.json` at package directories in this repository, for example:
+Point `package` entries in `~/.config/opencode/cli.json` at package directories in this repository (replace `/path/to/opencode-plugin-suite` with your actual clone path), for example:
 
 ```json
 {
-  "package": "/Users/crazymaster/dev/opencode-plugin-suite/packages/skills-mcp",
+  "package": "/path/to/opencode-plugin-suite/packages/skills-mcp",
   "options": {}
 }
 ```
