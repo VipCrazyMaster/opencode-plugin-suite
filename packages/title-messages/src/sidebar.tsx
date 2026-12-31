@@ -28,6 +28,7 @@ import {
   findNativeSidebarChrome,
   hideNativeSidebarScrollbar,
   relocateEntryIntoNativeTitle,
+  type NativeSidebarScrollbar,
   type NativeTitleRenderable,
 } from "./sidebar-chrome"
 import { MessagesPanel } from "./panel"
@@ -68,11 +69,14 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
   const [clockHovered, setClockHovered] = createSignal(false)
   /** True once the title row has been moved into the host's fixed native-title wrapper. */
   const [entryRelocated, setEntryRelocated] = createSignal(false)
+  /** Right inset for the clock so the icon right edge matches the MCP/SKILL gear column. */
+  const [clockRightInset, setClockRightInset] = createSignal(1)
 
   let entryNode: NativeTitleRenderable | undefined
   let restoreTitleRelocation: (() => void) | undefined
   let restoreSidebarScrollbar: (() => void) | undefined
   let hostScrollBox: NativeTitleRenderable | undefined
+  let hostScrollBar: NativeSidebarScrollbar | undefined
   let disposed = false
 
   // ---- Animation state: one timer/frame driver per entry ----
@@ -133,6 +137,7 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     setProgress(displayProgress(rawProgress))
     measurePanelHeight()
     if (!props.open() && rawProgress === 0) resetHostSidebarScroll()
+    syncHostChrome()
     props.context.renderer.requestRender()
     if (rawProgress !== targetProgress || pressing) {
       lastTickAt = Date.now()
@@ -243,6 +248,7 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     const chrome = findNativeSidebarChrome(entry)
     if (chrome && !restoreSidebarScrollbar) {
       hostScrollBox = chrome.scrollbox
+      hostScrollBar = chrome.scrollbox.verticalScrollBar
       // Keep host sidebar scrolling intact but hide only its visual scrollbar indicator; the
       // persistent thumb at the title-row edge is a host scrollbar overlay, not our button.
       restoreSidebarScrollbar = hideNativeSidebarScrollbar(chrome.scrollbox)
@@ -253,6 +259,42 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     if (!relocation.matched) return
     restoreTitleRelocation = relocation.restore
     setEntryRelocated(true)
+    setClockRightInset(0)
+  }
+
+  const hideHostScrollbarVisual = () => {
+    const bar = hostScrollBar
+    if (!bar || bar.isDestroyed === true || bar.visible === false) return
+    try {
+      bar.visible = false
+    } catch {
+      // The scrollbox may be mid-replacement; retry on the next frame.
+    }
+  }
+
+  const syncHostChrome = () => {
+    if (disposed) return
+    // Some native layout/scroll updates can restore the scrollbar visibility policy;
+    // keep the visual bar hidden while this plugin owns the fixed title row.
+    hideHostScrollbarVisual()
+    const entry = findEntryNode()
+    if (!entry || typeof entry.x !== "number" || typeof entry.width !== "number") return
+    let gear: NativeTitleRenderable | undefined
+    try {
+      gear = props.context.renderer.root.findDescendantById("mcp-skill-bar.manage") as unknown as
+        | NativeTitleRenderable
+        | undefined
+    } catch {
+      gear = undefined
+    }
+    if (!gear || typeof gear.x !== "number" || typeof gear.width !== "number") return
+    const entryRight = entry.x + entry.width - 1
+    const gearRight = gear.x + gear.width - 1
+    const inset = Math.max(0, Math.min(4, Math.round(entryRight - gearRight)))
+    if (inset !== clockRightInset()) {
+      setClockRightInset(inset)
+      props.context.renderer.requestRender()
+    }
   }
 
   const resetHostSidebarScroll = () => {
@@ -274,8 +316,16 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     }
     // The sidebar tree may finish attaching after this component mounts; retry on the next frame.
     props.context.renderer.once(CliRenderEvents.FRAME, retry)
+    const renderer = props.context.renderer as unknown as {
+      on?: (event: unknown, callback: () => void) => void
+      off?: (event: unknown, callback: () => void) => void
+    }
+    if (typeof renderer.on === "function") renderer.on(CliRenderEvents.FRAME, syncHostChrome)
     props.context.renderer.requestRender()
-    onCleanup(() => props.context.renderer.off(CliRenderEvents.FRAME, retry))
+    onCleanup(() => {
+      props.context.renderer.off(CliRenderEvents.FRAME, retry)
+      if (typeof renderer.off === "function") renderer.off(CliRenderEvents.FRAME, syncHostChrome)
+    })
   })
 
   onCleanup(() => {
@@ -292,6 +342,7 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     restoreSidebarScrollbar?.()
     restoreSidebarScrollbar = undefined
     hostScrollBox = undefined
+    hostScrollBar = undefined
     entryNode = undefined
     panelNode = undefined
   })
@@ -347,7 +398,7 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
           gap={1}
           height={1}
           paddingLeft={1}
-          paddingRight={entryRelocated() ? 0 : 1}
+          paddingRight={entryRelocated() ? clockRightInset() : 1}
           onMouseOver={() => setClockHovered(true)}
           onMouseOut={() => setClockHovered(false)}
           onMouseDown={() => triggerPress()}

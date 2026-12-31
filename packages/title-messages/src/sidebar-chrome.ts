@@ -24,6 +24,8 @@ export interface NativeSidebarScrollbar {
 
 export interface NativeTitleRenderable {
   readonly id?: string
+  readonly x?: number
+  readonly width?: number
   visible: boolean
   readonly isDestroyed?: boolean
   readonly parent?: NativeTitleRenderable | null
