@@ -81,6 +81,14 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
   const [progress, setProgress] = createSignal(0)
   /** Ease-out-back press glow level (0 at rest). */
   const [pressLevel, setPressLevel] = createSignal(0)
+  // Color props are derived from these signals. Request a render after the reactive updates
+  // have been applied too, so the final collapsed frame (undefined background) is always
+  // painted even when a title-row click stops the animation without a press pulse.
+  createEffect(() => {
+    progress()
+    pressLevel()
+    props.context.renderer.requestRender()
+  })
   /** Measured natural height of the panel content, used for the clipped reveal. */
   const [panelHeight, setPanelHeight] = createSignal(0)
 
@@ -129,6 +137,11 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     if (rawProgress !== targetProgress || pressing) {
       lastTickAt = Date.now()
       animationTimer = setTimeout(tickAnimation, 16)
+    } else {
+      // The timer is stopping; ensure the settled reactive props get one more frame.
+      queueMicrotask(() => {
+        if (!disposed) props.context.renderer.requestRender()
+      })
     }
   }
 
