@@ -1,0 +1,5 @@
+node_modules/
+*.tsbuildinfo
+.sisyphus/
+src/_version.ts
+.installer-test-*/

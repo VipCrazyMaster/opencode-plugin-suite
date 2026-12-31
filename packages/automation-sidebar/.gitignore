@@ -1,0 +1,5 @@
+node_modules/
+dist/*
+!dist/tui.tsx
+.DS_Store
+*.log

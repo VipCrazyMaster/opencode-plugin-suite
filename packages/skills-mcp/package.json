@@ -1,0 +1,59 @@
+{
+  "name": "opencode-skills-mcp-tui",
+  "version": "1.1.7",
+  "description": "OpenCode TUI sidebar plugin for skills and MCP servers: loaded state, previews, token estimates, MCP status, reconnect controls and native dialog access",
+  "type": "module",
+  "license": "MIT",
+  "author": "VipCrazyMaster",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VipCrazyMaster/opencode-plugin-suite.git",
+    "directory": "packages/skills-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/VipCrazyMaster/opencode-plugin-suite/issues"
+  },
+  "homepage": "https://github.com/VipCrazyMaster/opencode-plugin-suite/tree/main/packages/skills-mcp#readme",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "tui",
+    "skills",
+    "mcp",
+    "sidebar"
+  ],
+  "files": [
+    "index.ts",
+    "tui.tsx",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./index.ts",
+    "./tui": "./dist/tui.js"
+  },
+  "scripts": {
+    "test": "bun test --conditions=browser --preload @opentui/solid/preload",
+    "test:package": "bun run compile && bun scripts/test-package.ts",
+    "typecheck": "tsc --noEmit",
+    "compile": "bun run typecheck && bun scripts/build.ts"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.5.10",
+    "@opentui/solid": ">=0.5.10",
+    "solid-js": ">=1.9.0"
+  },
+  "devDependencies": {
+    "@opencode/client": "^2.0.16",
+    "@opencode/plugin": "^2.0.16",
+    "@opencode/theme": "2.0.16",
+    "@opentui/core": "^0.6.6",
+    "@opentui/solid": "^0.6.6",
+    "solid-js": "^1.9.11",
+    "typescript": "^5.8.2"
+  },
+  "contributors": [
+    "aihaipeng"
+  ]
+}

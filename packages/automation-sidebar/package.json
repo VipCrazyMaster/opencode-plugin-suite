@@ -1,0 +1,66 @@
+{
+  "name": "opencode-automation-sidebar",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "OpenCode TUI sidebar plugin for viewing, managing and scheduling native Automations, with runtime settings and a refresh spinner",
+  "license": "MIT",
+  "author": "VipCrazyMaster",
+  "homepage": "https://github.com/VipCrazyMaster/opencode-plugin-suite/tree/main/packages/automation-sidebar#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VipCrazyMaster/opencode-plugin-suite.git",
+    "directory": "packages/automation-sidebar"
+  },
+  "bugs": {
+    "url": "https://github.com/VipCrazyMaster/opencode-plugin-suite/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-tui",
+    "tui",
+    "automation",
+    "scheduler",
+    "cron",
+    "sidebar",
+    "solidjs"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    "./tui": "./dist/tui.tsx"
+  },
+  "files": [
+    "dist",
+    "src",
+    "tui.tsx",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "bun run scripts/build.ts",
+    "test": "bun test --conditions=browser --preload @opentui/solid/preload"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.0.32",
+    "@opentui/core": ">=0.5.17",
+    "@opentui/solid": ">=0.5.17",
+    "solid-js": "^1"
+  },
+  "devDependencies": {
+    "@opencode/client": "2.6.7",
+    "@opencode/plugin": "2.6.7",
+    "@opencode/theme": "2.6.7",
+    "@opentui/core": "0.9.18",
+    "@opentui/solid": "0.9.19",
+    "bun-types": "1.3.14",
+    "solid-js": "^1.9.12",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@opentui/core": "0.9.18"
+  }
+}
