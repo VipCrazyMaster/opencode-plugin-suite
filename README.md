@@ -21,10 +21,16 @@
   <br/><br/>
   <a href="assets/skills-manager.png"><img src="assets/skills-manager.png" width="100%" alt="Skills 管理器：MCP / Skill / Filter / Settings"></a><br/>
   <sub><b>Skills 管理器 / Skills manager</b> — MCP、Skill、Filter、Settings 分页管理。</sub>
+  <br/><br/>
+  <a href="assets/automation-sidebar.png"><img src="assets/automation-sidebar.png" width="100%" alt="定时任务侧栏：折叠、刷新与新建控件"></a><br/>
+  <sub><b>定时任务侧栏 / Automations sidebar</b> — 目录级任务列表、状态标记、下次触发时间/上次结果、刷新与新建。</sub>
 </td>
 <td valign="top" width="45%">
   <a href="assets/session-messages.png"><img src="assets/session-messages.png" width="100%" alt="Session Messages：可搜索的历史消息内联面板与跳转"></a><br/>
   <sub><b>Session Messages 历史面板</b> — 按日期分组、编号、搜索过滤、键盘/鼠标选择并跳转到任意用户消息。</sub>
+  <br/><br/>
+  <a href="assets/automation-settings.png"><img src="assets/automation-settings.png" width="100%" alt="定时任务设置：自动隐藏、折叠、显示已完成、语言与最大显示行数"></a><br/>
+  <sub><b>定时任务设置 / Automation settings</b> — 自动隐藏、折叠、显示已完成、界面语言、最大显示行数与确认删除。</sub>
 </td>
 </tr>
 </table>
@@ -32,16 +38,6 @@
 <p align="center">
   <a href="assets/smart-todo.png"><img src="assets/smart-todo.png" width="58%" alt="Todo 列表：折叠标题、完成进度、状态标记与多行自动换行任务"></a><br/>
   <sub><b>Todo 列表 / Smart Todo</b> — 标题进度 <code>2/5</code>、<code>[✓]</code>/<code>[•]</code>/<code>[ ]</code> 状态标记、完整自动换行与完成后自动隐藏。</sub>
-</p>
-
-<p align="center">
-  <a href="assets/automation-sidebar.png"><img src="assets/automation-sidebar.png" width="72%" alt="定时任务侧栏：状态、下次触发时间、刷新与新建控件"></a><br/>
-  <sub><b>定时任务侧栏 / Automations sidebar</b> — 目录级任务列表、状态标记、下次触发时间/上次结果、刷新与新建。</sub>
-</p>
-
-<p align="center">
-  <a href="assets/automation-settings.png"><img src="assets/automation-settings.png" width="72%" alt="定时任务设置：自动隐藏、折叠、显示已完成、语言与最大显示行数"></a><br/>
-  <sub><b>定时任务设置 / Automation settings</b> — 自动隐藏、折叠、显示已完成、界面语言、最大显示行数与确认删除。</sub>
 </p>
 
 ## 中文说明
