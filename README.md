@@ -3,6 +3,23 @@
 Monorepo of OpenCode 2.x plugins maintained by [VipCrazyMaster](https://github.com/VipCrazyMaster).
 The former one-plugin-one-repository projects are retired and archived; each package now lives in `packages/` here.
 
+## 一站式 TUI 插件套装
+
+使用 OpenCode 时，你只需要安装 **opencode-plugin-suite** 套装，就能一站式满足你在 TUI 中对历史会话、上下文占用、MCP 与 Skills 的统筹管理，以及实时 Token 速度、当前会话 Tokens 和缓存命中率等需求。建议搭配 **OMO-Slim** 在 **PyCharm** 中使用，借助 PyCharm 的 MCP 工具进一步节省 Token。
+
+With **opencode-plugin-suite**, a single plugin suite gives you unified TUI management for session history, context usage, MCP and Skills, plus real-time token speed, current-session tokens and cache hit rate. Pair it with **OMO-Slim** inside **PyCharm** and use PyCharm's MCP tools to save even more tokens.
+
+## 界面预览 / Screenshots
+
+![Bottom status bar: cache hit rate, tokens latency and TPS](assets/bottom-bar-cache-tps.jpg)
+
+<p align="center">
+  <img src="assets/sidebar-overview.png" width="300" alt="Sidebar: fixed title, Context usage, MCP/SKILL bar and skills list" />
+  <img src="assets/session-messages.png" width="300" alt="Session Messages inline panel with searchable message history and jump" />
+</p>
+
+![Skills manager: MCP, Skill, Filter and Settings pages](assets/skills-manager.png)
+
 ## Packages
 
 | Package | Directory | Description | Former repository |
