@@ -73,7 +73,9 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
   const [clockRightInset, setClockRightInset] = createSignal(1)
 
   let entryNode: NativeTitleRenderable | undefined
+  let panelRevealNode: NativeTitleRenderable | undefined
   let restoreTitleRelocation: (() => void) | undefined
+  let restorePanelRelocation: (() => void) | undefined
   let restoreSidebarScrollbar: (() => void) | undefined
   let hostScrollBox: NativeTitleRenderable | undefined
   let hostScrollBar: NativeSidebarScrollbar | undefined
@@ -241,6 +243,17 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     }
   }
 
+  const findPanelRevealNode = () => {
+    if (panelRevealNode) return panelRevealNode
+    try {
+      return props.context.renderer.root.findDescendantById("title-messages.panel-reveal") as unknown as
+        | NativeTitleRenderable
+        | undefined
+    } catch {
+      return undefined
+    }
+  }
+
   const applyNativeChrome = () => {
     if (disposed || restoreTitleRelocation) return
     const entry = findEntryNode()
@@ -257,7 +270,21 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     // the wrapper stays visible and only its original native title children are hidden.
     const relocation = relocateEntryIntoNativeTitle(entry)
     if (!relocation.matched) return
+    // Also move the panel reveal container into the same fixed wrapper so an expanded history
+    // panel stays pinned under the title while the sidebar content scrolls independently.
+    // Relocate atomically: if the panel container is not ready yet, restore the title and retry.
+    const reveal = findPanelRevealNode()
+    if (!reveal) {
+      relocation.restore()
+      return
+    }
+    const revealRelocation = relocateEntryIntoNativeTitle(reveal, [entry])
+    if (!revealRelocation.matched) {
+      relocation.restore()
+      return
+    }
     restoreTitleRelocation = relocation.restore
+    restorePanelRelocation = revealRelocation.restore
     setEntryRelocated(true)
     setClockRightInset(0)
   }
@@ -336,7 +363,9 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     props.onClose()
     unsubscribeHistory()
     history.dispose()
-    // Move the title row back before Solid disposes this component, then restore host chrome.
+    // Move the panel and title row back before Solid disposes this component, then restore host chrome.
+    restorePanelRelocation?.()
+    restorePanelRelocation = undefined
     restoreTitleRelocation?.()
     restoreTitleRelocation = undefined
     restoreSidebarScrollbar?.()
@@ -344,6 +373,7 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     hostScrollBox = undefined
     hostScrollBar = undefined
     entryNode = undefined
+    panelRevealNode = undefined
     panelNode = undefined
   })
 
@@ -361,15 +391,15 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     mixColor(sidebarBackground(), theme().background.raised.max, progress())
 
   return (
-    // Panel-only slot root: hidden (display:none, via visible=false) when collapsed and the title
-    // row has moved into the fixed native-title wrapper, so it contributes no blank row or gap.
+    // Slot root: hidden once its children have moved into the fixed native-title wrapper, so it
+    // contributes no blank row or gap to the sidebar content.
     <box
       id="title-messages.panel-root"
-      visible={panelMounted() || !entryRelocated()}
+      visible={!entryRelocated()}
       width="100%"
       flexDirection="column"
       flexShrink={0}
-      gap={1}
+      gap={panelMounted() ? 1 : 0}
     >
       {/* Inside the native-title wrapper its paddingRight=2 already matches the content edge;
           keep paddingRight=1 only in the un-relocated fallback position. */}
@@ -440,14 +470,19 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
         </box>
       </box>
 
-      <Show when={panelMounted()}>
-        <box
-          id="title-messages.panel-reveal"
-          width="100%"
-          height={revealHeight()}
-          flexShrink={0}
-          overflow="hidden"
-        >
+      <box
+        id="title-messages.panel-reveal"
+        ref={(value) => {
+          panelRevealNode = value as unknown as NativeTitleRenderable
+        }}
+        width="100%"
+        visible={panelMounted()}
+        height={panelMounted() ? revealHeight() : 0}
+        marginTop={panelMounted() ? 1 : 0}
+        flexShrink={0}
+        overflow="hidden"
+      >
+        <Show when={panelMounted()}>
           <MessagesPanel
             ctx={props.context}
             sessionID={sessionID()}
@@ -467,8 +502,8 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
               if (Number.isFinite(height) && height > 0) setPanelHeight(Math.floor(height))
             }}
           />
-        </box>
-      </Show>
+        </Show>
+      </box>
     </box>
   )
 }

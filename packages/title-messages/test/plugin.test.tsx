@@ -564,7 +564,7 @@ describe("title-messages plugin", () => {
       expect(textNodeById(view, "title-messages.clock-glyph").fg.toInts()[0]).toBeGreaterThan(before.foreground[0] as number)
       expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(view.captureCharFrame()).not.toContain("Search messages...")
-      expect(view.renderer.root.findDescendantById("title-messages.panel-reveal")).toBeUndefined()
+      expect(view.renderer.root.findDescendantById("title-messages.panel")).toBeUndefined()
 
       await view.mockMouse.release(cx, cy)
       await settle(view)

@@ -409,10 +409,11 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       const panelOpen = nodeById(view, "title-messages.panel")
       expect(revealOpen).toBeDefined()
       expect(revealOpen.height).toBe(panelOpen.height)
-      // The expanded panel remains in the scrollable slot content, not in the fixed title wrapper.
-      expect(ancestorIds(panelOpen)).toContain("title-messages.panel-root")
-      expect(ancestorIds(panelOpen)).toContain("host.content")
-      expect(ancestorIds(panelOpen)).not.toContain("host.native-title")
+      // The expanded panel lives in the fixed native-title wrapper under the title row, so it cannot
+      // scroll away with the sidebar content.
+      expect(ancestorIds(panelOpen)).toContain("title-messages.panel-reveal")
+      expect(ancestorIds(panelOpen)).toContain("host.native-title")
+      expect(ancestorIds(panelOpen)).not.toContain("host.content")
       expect(ancestorIds(entryNode)).toContain("host.native-title")
       expect(expandedLines[3]!.slice(2).startsWith("Session Messages")).toBe(true)
       expect(expanded).toContain("2 messages")
@@ -432,8 +433,8 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(revealClosing).toBeDefined()
       expect(revealClosing.height).toBeGreaterThan(0)
       await settle(view)
-      expect(nodeById(view, "title-messages.panel-reveal")).toBeUndefined()
       expect(nodeById(view, "title-messages.panel")).toBeUndefined()
+      expect(nodeById(view, "title-messages.panel-reveal").visible).toBe(false)
 
       // Move the pointer away; final collapsed frame equals the clean initial frame and has no residual background.
       await view.mockMouse.moveTo(10, 8)
@@ -498,7 +499,8 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       await settle(view)
       await view.mockMouse.moveTo(10, 8)
       await tickTwice(view)
-      expect(nodeById(view, "title-messages.panel-reveal")).toBeUndefined()
+      expect(nodeById(view, "title-messages.panel")).toBeUndefined()
+      expect(nodeById(view, "title-messages.panel-reveal").visible).toBe(false)
       expect(view.captureCharFrame()).toBe(initial)
       const { icon: iconClosed } = clockParts(view)
       expect(iconClosed.backgroundColor.toInts()).toEqual([40, 40, 40, 255])
@@ -581,7 +583,8 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(hostScroll.scrollTop).toBe(0)
       expect(view.captureCharFrame()).toContain("Session Messages")
       expect(view.captureCharFrame()).toContain("19 messages")
-      expect(ancestorIds(nodeById(view, "title-messages.panel"))).toContain("host.content")
+      expect(ancestorIds(nodeById(view, "title-messages.panel"))).toContain("host.native-title")
+      expect(ancestorIds(nodeById(view, "title-messages.panel"))).not.toContain("host.content")
       const opened = clockParts(view)
       expect(opened.icon.x).toBe(initialIcon.x)
       expect(opened.icon.width).toBe(initialIcon.width)
@@ -590,18 +593,25 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(opened.count.plainText).toBe("19")
       expect(opened.count.fg.toInts()).toEqual([40, 40, 40, 255])
 
-      // Even with the scrollbox moved while open, the fixed clock stays clickable and collapse resets scrollTo(0).
+      // Scrolling the sidebar while the panel is open moves only the sidebar content: the title
+      // and expanded panel stay pinned in the native-title wrapper above the scrollbox.
+      const panelBeforeScroll = nodeById(view, "title-messages.panel")
+      const panelYBeforeScroll = panelBeforeScroll.y
       hostScroll.scrollTo(5)
       await tickTwice(view)
+      expect(hostScroll.scrollTop).toBeGreaterThan(0)
+      expect(panelBeforeScroll.y).toBe(panelYBeforeScroll)
       expect(clockParts(view).clock.y).toBe(1)
+      expect(view.captureCharFrame()).toContain("Session Messages")
+      expect(view.captureCharFrame()).toContain("Search messages...")
       await clickClock()
       await settle(view)
       expect(hostScroll.scrollTop).toBe(0)
       await view.mockMouse.moveTo(10, 8)
       await tickTwice(view)
 
-      expect(nodeById(view, "title-messages.panel-reveal")).toBeUndefined()
       expect(nodeById(view, "title-messages.panel")).toBeUndefined()
+      expect(nodeById(view, "title-messages.panel-reveal").visible).toBe(false)
       const finalCollapsed = view.captureCharFrame()
       expect(finalCollapsed).toBe(cleanCollapsed)
       const finalParts = clockParts(view)
@@ -654,6 +664,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(wrapper.visible).toBe(true)
       expect(nativeText.visible).toBe(true)
       expect(wrapper.getChildren().some((child: any) => child?.id === "title-messages.entry")).toBe(false)
+      expect(wrapper.getChildren().some((child: any) => child?.id === "title-messages.panel-reveal")).toBe(false)
       expect(view.captureCharFrame()).toContain("Native Title")
       // Scrollbar returns to automatic visibility (scrollable content shows it again).
       expect(bar.visible).not.toBe(false)

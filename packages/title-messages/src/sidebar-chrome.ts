@@ -127,12 +127,14 @@ export interface TitleRelocationHandle {
 }
 
 /**
- * Moves the plugin's title entry renderable into the host's fixed native-title wrapper
- * (`chrome.preceding[0]`) so it stays visible above the sidebar scrollbox.
+ * Moves the given renderable (the plugin's title entry or its panel) into the host's fixed
+ * native-title wrapper (`chrome.preceding[0]`) so it stays visible above the sidebar scrollbox.
  * The wrapper itself stays visible; only its original native title children are hidden.
+ * `preserve` lists already-relocated plugin nodes that must stay visible and in place.
  */
 export function relocateEntryIntoNativeTitle(
   entry: NativeTitleRenderable | null | undefined,
+  preserve: readonly NativeTitleRenderable[] = [],
 ): TitleRelocationHandle {
   if (!entry || entry.isDestroyed === true) return { matched: false, hiddenNativeChildren: [], restore: noop }
   const chrome = findNativeSidebarChrome(entry)
@@ -167,7 +169,15 @@ export function relocateEntryIntoNativeTitle(
   const hiddenNativeChildren: NativeTitleRenderable[] = []
   try {
     for (const child of wrapper.getChildren() ?? []) {
-      if (!child || child === entry || child.isDestroyed === true || child.visible === false) continue
+      if (
+        !child ||
+        child === entry ||
+        preserve.includes(child) ||
+        child.isDestroyed === true ||
+        child.visible === false
+      ) {
+        continue
+      }
       try {
         child.visible = false
         hiddenNativeChildren.push(child)

@@ -2,6 +2,6 @@
  * Plugin version shown in the Settings page.
  * Keep this in sync with the root package.json "version" when releasing.
  */
-export const PLUGIN_VERSION = "2.0.0"
+export const PLUGIN_VERSION = "2.0.1"
 /** Literal display label for the Settings row; keep in sync with PLUGIN_VERSION. */
-export const PLUGIN_VERSION_LABEL = "v2.0.0"
+export const PLUGIN_VERSION_LABEL = "v2.0.1"

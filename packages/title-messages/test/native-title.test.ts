@@ -219,6 +219,31 @@ describe("hideNativeSidebarTitle", () => {
 })
 
 describe("relocateEntryIntoNativeTitle", () => {
+  test("preserve keeps an already relocated node visible and in place", () => {
+    const outer = new FakeNode("outer")
+    const wrapper = outer.append(new FakeNode("native-wrapper"))
+    const nativeChild = wrapper.append(new FakeNode("title-shimmer"))
+    const scrollbox = outer.append(makeScrollBox())
+    const content = scrollbox.append(new FakeNode("content"))
+    const panelRoot = content.append(new FakeNode("panel-root"))
+    const entry = panelRoot.append(new FakeNode("title-messages.entry"))
+    const reveal = panelRoot.append(new FakeNode("title-messages.panel-reveal"))
+
+    const first = relocateEntryIntoNativeTitle(entry)
+    expect(first.matched).toBe(true)
+    const second = relocateEntryIntoNativeTitle(reveal, [entry])
+    expect(second.matched).toBe(true)
+    expect(entry.visible).toBe(true)
+    expect(reveal.visible).toBe(true)
+    expect(wrapper.getChildren()).toEqual([nativeChild, entry, reveal])
+    expect(second.hiddenNativeChildren).toEqual([])
+
+    second.restore()
+    first.restore()
+    expect(panelRoot.getChildren()).toEqual([entry, reveal])
+    expect(nativeChild.visible).toBe(true)
+  })
+
   test("moves the entry into the visible wrapper, hides native children and restores both", () => {
     const outer = new FakeNode("outer")
     const wrapper = outer.append(new FakeNode("native-wrapper"))
