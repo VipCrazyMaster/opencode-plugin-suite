@@ -142,6 +142,10 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
   const setAnimationTarget = (open: boolean) => {
     const target: 0 | 1 = open ? 1 : 0
     targetProgress = target
+    // The panel lives at the top of the host sidebar scroll content. If the sidebar was
+    // scrolled down before opening, bring the viewport back to the top immediately so the
+    // first click shows the panel instead of leaving it off-screen above the viewport.
+    if (open) resetHostSidebarScroll()
     // Cancel the prior timer and continue from the current rendered progress.
     stopAnimationTimer()
     if (rawProgress === target && !pressing) {

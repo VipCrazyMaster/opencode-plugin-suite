@@ -560,15 +560,20 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(hostScroll.scrollTop).toBeGreaterThan(0)
       expect(clockParts(view).clock.y).toBe(1)
       expect(frameLines(view)[1]!).toContain(`19 ${HISTORY_ICON_GLYPH}`)
-      hostScroll.scrollTo(0)
-      await tickTwice(view)
 
       const clickClock = async () => {
         const { clock } = clockParts(view)
         await view.mockMouse.click(Math.floor(clock.x + clock.width / 2), clock.y)
       }
+      // Deep-scrolled sidebar: the first click must bring the scrollbox back to the top so the
+      // panel is immediately visible; it must not require a second click.
+      hostScroll.scrollTo(30)
+      await tickTwice(view)
+      expect(hostScroll.scrollTop).toBeGreaterThan(10)
+      expect(view.captureCharFrame()).not.toContain("Session Messages")
       await clickClock()
       await settle(view)
+      expect(hostScroll.scrollTop).toBe(0)
       expect(view.captureCharFrame()).toContain("Session Messages")
       expect(view.captureCharFrame()).toContain("19 messages")
       expect(ancestorIds(nodeById(view, "title-messages.panel"))).toContain("host.content")
