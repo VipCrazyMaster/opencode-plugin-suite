@@ -303,13 +303,11 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     mixColor(clockHovered() ? theme().text.base : theme().text.muted, sidebarBackground(), progress())
   const iconForeground = () =>
     brightenColor(props.open() || clockHovered() ? theme().text.base : theme().text.muted, pressLevel() * 0.35)
-  const iconBackground = () => {
-    const p = progress()
-    // Keep the collapsed icon slot truly transparent (undefined, not an RGBA with alpha 0):
-    // some hosts paint a defined background color even at alpha 0 after it was non-zero.
-    if (p <= 0) return undefined
-    return fadeColor(theme().background.raised.max, p)
-  }
+  const iconBackground = () =>
+    // Interpolate RGB from the sidebar background to the active highlight. Collapsed settles
+    // exactly on the sidebar background (invisible), avoiding alpha-only fills that some
+    // host renderers keep painting as a solid block after a transition.
+    mixColor(sidebarBackground(), theme().background.raised.max, progress())
 
   return (
     // Panel-only slot root: hidden (display:none, via visible=false) when collapsed and the title
@@ -348,7 +346,8 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
           alignItems="center"
           gap={1}
           height={1}
-          paddingX={1}
+          paddingLeft={1}
+          paddingRight={entryRelocated() ? 0 : 1}
           onMouseOver={() => setClockHovered(true)}
           onMouseOut={() => setClockHovered(false)}
           onMouseDown={() => triggerPress()}

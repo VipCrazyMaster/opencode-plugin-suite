@@ -316,7 +316,7 @@ describe("title-messages plugin", () => {
       expect(collapsed).toContain("Fix the widget")
       expect(collapsed).toContain(collapsedLabel(2))
       expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(collapsed).not.toContain("↻")
       expect(collapsed).not.toContain("Search messages...")
       expect(collapsed).not.toContain("Session Messages")
@@ -342,7 +342,7 @@ describe("title-messages plugin", () => {
       expect(collapsedAgain).toContain("Fix the widget")
       expect(collapsedAgain).toContain(collapsedLabel(2))
       expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(clockNode(view).backgroundColor.toInts()[3]).toBe(0)
 
       // No renderer selection clearing or host dialog calls are involved.
@@ -453,7 +453,7 @@ describe("title-messages plugin", () => {
       expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
       expect(collapsed).not.toContain("Search messages...")
       expect(clockNode(view).backgroundColor.toInts()[3]).toBe(0)
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       // Hovering collapsed changes foreground only; no background fill appears.
       const collapsedClock = clockNode(view)
       const collapsedWidth = collapsedClock.width
@@ -464,7 +464,7 @@ describe("title-messages plugin", () => {
       await view.mockMouse.moveTo(Math.floor(collapsedClock.x + collapsedClock.width / 2), collapsedClock.y)
       await tickTwice(view)
       expect(clockNode(view).backgroundColor.toInts()[3]).toBe(0)
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(textNodeById(view, "title-messages.clock-count").fg.toInts()).toEqual([255, 255, 255, 255])
 
       // Clock click opens (one toggle only: child stops propagation before the header handler).
@@ -502,7 +502,7 @@ describe("title-messages plugin", () => {
       expect(collapsedAgain).not.toContain("Search messages...")
       expect(collapsedAgain).toContain(collapsedLabel(2))
       expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(clockNode(view).backgroundColor.toInts()[3]).toBe(0)
 
       // Header row click opens, second click closes.
@@ -516,7 +516,7 @@ describe("title-messages plugin", () => {
       await settle(view)
       expect(view.captureCharFrame()).not.toContain("Search messages...")
       expect(view.captureCharFrame()).toContain(collapsedLabel(2))
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
     } finally {
       view.renderer.destroy()
       if (typeof cleanup === "function") cleanup()
@@ -562,7 +562,7 @@ describe("title-messages plugin", () => {
       expect(clockIconNode(view).y).toBe(before.iconY)
       expect(clockIconNode(view).width).toBe(before.iconWidth)
       expect(textNodeById(view, "title-messages.clock-glyph").fg.toInts()[0]).toBeGreaterThan(before.foreground[0] as number)
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(view.captureCharFrame()).not.toContain("Search messages...")
       expect(view.renderer.root.findDescendantById("title-messages.panel-reveal")).toBeUndefined()
 
@@ -758,7 +758,7 @@ describe("title-messages plugin", () => {
       expect(switched).toContain("Second session")
       expect(switched).toContain(collapsedLabel(2))
       expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(clockIconNode(view).backgroundColor.toInts()[3]).toBe(0)
+      expect(clockIconNode(view).backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(switched).not.toContain("Search messages...")
       expect(switched).not.toContain("Session Messages")
       expect(env.listCalls.some((call) => call.sessionID === "ses_2")).toBe(true)

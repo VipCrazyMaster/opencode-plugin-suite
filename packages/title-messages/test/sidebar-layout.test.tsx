@@ -326,6 +326,8 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(clock.height).toBe(1)
       expect(collapsed.clockRight).toBe(37)
       expect(collapsed.iconWidth).toBe(HISTORY_ICON_SLOT_WIDTH)
+      // The icon slot's right edge matches the MCP/SKILL settings gear column (col 37).
+      expect(collapsed.iconRight).toBe(37)
       expect(icon.height).toBe(1)
       expect(collapsed.iconY).toBe(1)
       // Two text nodes remain in layout order: count first, icon last.
@@ -335,7 +337,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(glyph.x).toBeGreaterThanOrEqual(icon.x)
       expect(glyph.x + glyph.width).toBeLessThanOrEqual(icon.x + icon.width)
       expect(lines[1]!).toContain(collapsedLabel)
-      expect(icon.backgroundColor.toInts()[3]).toBe(0)
+      expect(icon.backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(clock.backgroundColor.toInts()[3]).toBe(0)
       expect(count.fg.toInts()).toEqual([170, 170, 170, 255])
       expect(glyph.fg.toInts()).toEqual([170, 170, 170, 255])
@@ -346,7 +348,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       await view.mockMouse.moveTo(Math.floor(collapsed.clockX + collapsed.clockWidth / 2), collapsed.clockY)
       await tickTwice(view)
       expect(count.fg.toInts()).toEqual([255, 255, 255, 255])
-      expect(icon.backgroundColor.toInts()[3]).toBe(0)
+      expect(icon.backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(clock.backgroundColor.toInts()[3]).toBe(0)
 
       // Clicking opens immediately, then animates progress/height/colors.
@@ -366,8 +368,12 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(revealMid.height).toBeLessThan(panelMid.height)
       expect(countMid.fg.toInts()).not.toEqual([170, 170, 170, 255])
       expect(countMid.fg.toInts()).not.toEqual([40, 40, 40, 255])
-      expect(iconMid.backgroundColor.toInts()[3]).toBeGreaterThan(0)
-      expect(iconMid.backgroundColor.toInts()[3]).toBeLessThan(255)
+      const midBg = iconMid.backgroundColor.toInts()
+      expect(midBg).not.toEqual([40, 40, 40, 255])
+      expect(midBg).not.toEqual([56, 56, 56, 255])
+      expect(midBg[0]).toBeGreaterThan(40)
+      expect(midBg[0]).toBeLessThan(56)
+      expect(midBg[3]).toBe(255)
 
       await settle(view)
       const expanded = view.captureCharFrame()
@@ -439,7 +445,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(finalParts.icon.x).toBe(collapsed.iconX)
       expect(finalParts.icon.width).toBe(collapsed.iconWidth)
       expect(finalParts.icon.x + finalParts.icon.width - 1).toBe(collapsed.iconRight)
-      expect(finalParts.icon.backgroundColor.toInts()[3]).toBe(0)
+      expect(finalParts.icon.backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(finalParts.clock.backgroundColor.toInts()[3]).toBe(0)
       expect(finalParts.count.fg.toInts()).toEqual([170, 170, 170, 255])
 
@@ -495,7 +501,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(nodeById(view, "title-messages.panel-reveal")).toBeUndefined()
       expect(view.captureCharFrame()).toBe(initial)
       const { icon: iconClosed } = clockParts(view)
-      expect(iconClosed.backgroundColor.toInts()[3]).toBe(0)
+      expect(iconClosed.backgroundColor.toInts()).toEqual([40, 40, 40, 255])
     } finally {
       view.renderer.destroy()
       if (typeof cleanup === "function") cleanup()
@@ -605,7 +611,7 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(finalParts.icon.width).toBe(initialIcon.width)
       expect(finalParts.icon.x + finalParts.icon.width - 1).toBe(initialIcon.right)
       // No residual plugin-drawn background cell on or around the icon.
-      expect(finalParts.icon.backgroundColor.toInts()[3]).toBe(0)
+      expect(finalParts.icon.backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(finalParts.clock.backgroundColor.toInts()[3]).toBe(0)
       expect(hostScroll.scrollTop).toBe(0)
       expect(bar.visible).toBe(false)
