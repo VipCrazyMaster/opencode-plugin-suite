@@ -43,8 +43,8 @@ export interface TitleMessagesEntryProps {
 
 /**
  * Title row pinned before `sidebar.content` (above all prepend claims) plus the animated inline panel.
- * The count stays mounted left of the stopwatch icon and cross-fades into the sidebar background as
- * the icon-only box gains its active background. Default collapsed.
+ * The count stays mounted left of the stopwatch icon; when expanded it keeps its column slot as
+ * blank cells instead of digits so terminal minimum-contrast repainting cannot reveal it. Default collapsed.
  */
 export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
   const theme = () => props.context.theme
@@ -377,11 +377,21 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
     panelNode = undefined
   })
 
-  // ---- Cross-fade colors ----
+  // ---- Title colors and count hiding ----
 
   const sidebarBackground = () => theme().background.raised.base
-  const countColor = () =>
-    mixColor(clockHovered() ? theme().text.base : theme().text.muted, sidebarBackground(), progress())
+  /** Visible count foreground: same muted/base hover swap as the icon, with no fade to background. */
+  const countColor = () => (clockHovered() ? theme().text.base : theme().text.muted)
+  const countLabel = () => String(count())
+  /**
+   * Hides the count with equal-width ASCII spaces once the eased display progress reaches 0.5.
+   * Terminal renderers such as KetraTerm re-raise same-color text to their minimum contrast
+   * (default 3:1), so fading the count foreground into the sidebar background still draws digits;
+   * blank cells cannot be repainted into glyphs. The threshold is on the eased progress, so on the
+   * full 220ms tween the count blanks about 45ms into expand and returns about 45ms before collapse ends.
+   */
+  const countHidden = () => progress() >= 0.5
+  const countText = () => (countHidden() ? " ".repeat(countLabel().length) : countLabel())
   const iconForeground = () =>
     brightenColor(props.open() || clockHovered() ? theme().text.base : theme().text.muted, pressLevel() * 0.35)
   const iconBackground = () =>
@@ -439,17 +449,18 @@ export function MessagesTitleEntry(props: TitleMessagesEntryProps) {
             })
           }
         >
-          {/* Count stays mounted to keep layout width stable; it fades into the sidebar background. */}
+          {/* Count stays mounted and keeps its digit column width; expanded holds blank cells, not digits. */}
           <text
             id="title-messages.clock-count"
             wrapMode="none"
             flexShrink={0}
+            width={countLabel().length}
             fg={countColor()}
             selectable={false}
           >
-            {String(count())}
+            {countText()}
           </text>
-          {/* Active background wraps only the icon so the faded count keeps its layout slot outside it. */}
+          {/* Active background wraps only the icon so the blank count keeps its layout slot outside it. */}
           <box
             id="title-messages.clock-icon"
             flexShrink={0}

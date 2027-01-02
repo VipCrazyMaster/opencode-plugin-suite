@@ -107,6 +107,29 @@ function clockParts(view: Awaited<ReturnType<typeof testRender>>) {
   return { clock, icon, count, glyph }
 }
 
+/** Resolved cell (character and painted colors) at a screen column/row from captured spans. */
+function cellAt(view: Awaited<ReturnType<typeof testRender>>, x: number, y: number) {
+  const line = view.captureSpans().lines[y]
+  if (!line) return undefined
+  let column = 0
+  for (const span of line.spans) {
+    const width = span.width > 0 ? span.width : span.text.length
+    if (x >= column && x < column + width) {
+      return {
+        char: span.text[x - column],
+        fg: span.fg.toInts(),
+        bg: span.bg.toInts(),
+      }
+    }
+    column += width
+  }
+  return undefined
+}
+
+function countSlotText(lines: string[], count: any): string {
+  return lines[count.y]!.slice(count.x, count.x + count.width)
+}
+
 function makeLayoutHarness(options: { title?: string; serverMessages?: SessionMessageUser[] } = {}) {
   const env = {
     slots: [] as SlotClaimLike[],
@@ -321,9 +344,13 @@ describe("title-messages simulated host sidebar (width 42)", () => {
         iconWidth: icon.width as number,
         iconRight: (icon.x + icon.width - 1) as number,
         glyphColumn: lines[1]!.indexOf(HISTORY_ICON_GLYPH),
+        countX: count.x as number,
+        countWidth: count.width as number,
       }
       expect(collapsed.clockY).toBe(1)
       expect(clock.height).toBe(1)
+      expect(collapsed.countWidth).toBe(1)
+      expect(countSlotText(lines, count)).toBe("2")
       expect(collapsed.clockRight).toBe(37)
       expect(collapsed.iconWidth).toBe(HISTORY_ICON_SLOT_WIDTH)
       // The icon slot's right edge matches the MCP/SKILL settings gear column (col 37).
@@ -363,11 +390,9 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       const panelMid = nodeById(view, "title-messages.panel")
       expect(revealMid).toBeDefined()
       expect(panelMid).toBeDefined()
-      const { count: countMid, icon: iconMid } = clockParts(view)
+      const { icon: iconMid } = clockParts(view)
       expect(revealMid.height).toBeGreaterThan(0)
       expect(revealMid.height).toBeLessThan(panelMid.height)
-      expect(countMid.fg.toInts()).not.toEqual([170, 170, 170, 255])
-      expect(countMid.fg.toInts()).not.toEqual([40, 40, 40, 255])
       const midBg = iconMid.backgroundColor.toInts()
       expect(midBg).not.toEqual([40, 40, 40, 255])
       expect(midBg).not.toEqual([56, 56, 56, 255])
@@ -396,10 +421,20 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(iconExpanded.y).toBe(1)
       expect(iconExpanded.height).toBe(1)
       expect(expandedLines[1]!.indexOf(HISTORY_ICON_GLYPH)).toBe(collapsed.glyphColumn)
-      // Count stays mounted in its layout slot but fades to the sidebar background.
-      expect(visibleTexts(clockExpanded)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(countExpanded.plainText).toBe("2")
-      expect(countExpanded.fg.toInts()).toEqual([40, 40, 40, 255])
+      // Count stays mounted in its layout slot as blank cells; digits are not drawn when expanded.
+      expect(countExpanded.x).toBe(collapsed.countX)
+      expect(countExpanded.width).toBe(collapsed.countWidth)
+      expect(countExpanded.width).toBe(1)
+      expect(countExpanded.plainText).toBe(" ")
+      expect(visibleTexts(clockExpanded)).toEqual([" ", HISTORY_ICON_GLYPH])
+      expect(countSlotText(expandedLines, countExpanded)).toBe(" ")
+      expect(countSlotText(expandedLines, countExpanded)).toHaveLength(1)
+      const expandedCell = cellAt(view, countExpanded.x, 1)
+      expect(expandedCell?.char).toBe(" ")
+      expect(expandedCell?.fg).not.toEqual(expandedCell?.bg)
+      expect(expandedCell?.bg).toEqual([40, 40, 40, 255])
+      // Pointer is still over the clock after the click, so the visible-color rule uses text.base.
+      expect(countExpanded.fg.toInts()).toEqual([255, 255, 255, 255])
       expect(glyphExpanded.fg.toInts()).toEqual([255, 255, 255, 255])
       // Only the inner icon box gets the active background.
       expect(iconExpanded.backgroundColor.toInts()).toEqual([56, 56, 56, 255])
@@ -421,7 +456,39 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(expanded).toContain("alpha old")
       expect(expanded).toContain("beta newest")
       expect(expanded.indexOf("beta newest")).toBeLessThan(expanded.indexOf("alpha old"))
-      expect(expandedLines[1]!).toContain(collapsedLabel)
+      expect(expandedLines[1]!).not.toContain("2")
+      expect(expandedLines[1]!).toContain(HISTORY_ICON_GLYPH)
+
+      // Hovering out and back in while expanded changes only the hidden count foreground: the slot
+      // stays blank, the clock geometry does not move and the active icon fill stays untouched.
+      await view.mockMouse.moveTo(10, 8)
+      await tickTwice(view)
+      const outParts = clockParts(view)
+      const outLines = frameLines(view)
+      expect(outParts.count.plainText).toBe(" ")
+      expect(outParts.count.width).toBe(collapsed.countWidth)
+      expect(countSlotText(outLines, outParts.count)).toBe(" ")
+      expect(outParts.count.fg.toInts()).toEqual([170, 170, 170, 255])
+      expect(outParts.clock.x).toBe(collapsed.clockX)
+      expect(outParts.clock.width).toBe(collapsed.clockWidth)
+      expect(outParts.icon.x).toBe(collapsed.iconX)
+      expect(outParts.icon.x + outParts.icon.width - 1).toBe(collapsed.iconRight)
+      expect(outParts.clock.backgroundColor.toInts()[3]).toBe(0)
+      expect(outParts.icon.backgroundColor.toInts()).toEqual([56, 56, 56, 255])
+      const outCell = cellAt(view, outParts.count.x, 1)
+      expect(outCell?.char).toBe(" ")
+      expect(outCell?.fg).not.toEqual(outCell?.bg)
+
+      await view.mockMouse.moveTo(Math.floor(collapsed.clockX + collapsed.clockWidth / 2), collapsed.clockY)
+      await tickTwice(view)
+      const hoverParts = clockParts(view)
+      expect(hoverParts.count.plainText).toBe(" ")
+      expect(hoverParts.count.fg.toInts()).toEqual([255, 255, 255, 255])
+      expect(countSlotText(frameLines(view), hoverParts.count)).toBe(" ")
+      expect(hoverParts.clock.x).toBe(collapsed.clockX)
+      expect(hoverParts.icon.x).toBe(collapsed.iconX)
+      expect(hoverParts.icon.x + hoverParts.icon.width - 1).toBe(collapsed.iconRight)
+      expect(hoverParts.icon.backgroundColor.toInts()).toEqual([56, 56, 56, 255])
 
       // Collapse: panel remains mounted during the exit tween, then unmounts.
       await view.mockMouse.click(Math.floor(collapsed.clockX + collapsed.clockWidth / 2), collapsed.clockY)
@@ -449,6 +516,14 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(finalParts.icon.backgroundColor.toInts()).toEqual([40, 40, 40, 255])
       expect(finalParts.clock.backgroundColor.toInts()[3]).toBe(0)
       expect(finalParts.count.fg.toInts()).toEqual([170, 170, 170, 255])
+      expect(finalParts.count.plainText).toBe("2")
+      expect(finalParts.count.width).toBe(collapsed.countWidth)
+      expect(countSlotText(frameLines(view), finalParts.count)).toBe("2")
+      expect(finalParts.clock.x).toBe(collapsed.clockX)
+      expect(finalParts.clock.width).toBe(collapsed.clockWidth)
+      expect(finalParts.count.x).toBe(collapsed.countX)
+      expect(finalParts.icon.x).toBe(collapsed.iconX)
+      expect(finalParts.icon.x + finalParts.icon.width - 1).toBe(collapsed.iconRight)
 
       // The single animation timer stops once the tween and press pulse settle.
       const requestsAfterSettle = harness.env.renderRequests
@@ -492,7 +567,11 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(opened).toContain("Search messages...")
       const { icon: iconOpen, count: countOpen } = clockParts(view)
       expect(iconOpen.backgroundColor.toInts()).toEqual([56, 56, 56, 255])
-      expect(countOpen.fg.toInts()).toEqual([40, 40, 40, 255])
+      expect(countOpen.plainText).toBe(" ")
+      expect(countOpen.width).toBe(1)
+      expect(visibleTexts(clockParts(view).clock)).toEqual([" ", HISTORY_ICON_GLYPH])
+      expect(countSlotText(frameLines(view), countOpen)).toBe(" ")
+      expect(countOpen.fg.toInts()).not.toEqual([40, 40, 40, 255])
 
       // Now close; final state matches the last click.
       await clickClock()
@@ -547,6 +626,9 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       }
       expect(initialIcon.width).toBe(HISTORY_ICON_SLOT_WIDTH)
       expect(visibleTexts(initial.clock)).toEqual(["19", HISTORY_ICON_GLYPH])
+      expect(initial.count.plainText).toBe("19")
+      expect(initial.count.width).toBe(2)
+      expect(countSlotText(lines, initial.count)).toBe("19")
       expect(initial.count.x).toBeLessThan(initial.icon.x)
       expect(initial.glyph.plainText).toBe(HISTORY_ICON_GLYPH)
       expect(initial.icon.width).toBe(HISTORY_ICON_SLOT_WIDTH)
@@ -590,8 +672,11 @@ describe("title-messages simulated host sidebar (width 42)", () => {
       expect(opened.icon.width).toBe(initialIcon.width)
       expect(opened.icon.x + opened.icon.width - 1).toBe(initialIcon.right)
       expect(opened.icon.backgroundColor.toInts()).toEqual([56, 56, 56, 255])
-      expect(opened.count.plainText).toBe("19")
-      expect(opened.count.fg.toInts()).toEqual([40, 40, 40, 255])
+      const openedLines = frameLines(view)
+      expect(opened.count.plainText).toBe("  ")
+      expect(opened.count.width).toBe(2)
+      expect(opened.count.fg.toInts()).not.toEqual([40, 40, 40, 255])
+      expect(countSlotText(openedLines, opened.count)).toBe("  ")
 
       // Scrolling the sidebar while the panel is open moves only the sidebar content: the title
       // and expanded panel stay pinned in the native-title wrapper above the scrollbox.

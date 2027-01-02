@@ -240,24 +240,44 @@ function clockIconNode(view: Awaited<ReturnType<typeof testRender>>) {
 
 function textNodeById(view: Awaited<ReturnType<typeof testRender>>, id: string) {
   const node = view.renderer.root.findDescendantById(id) as
-    | { plainText?: string; fg: { toInts(): [number, number, number, number] } }
+    | {
+        plainText?: string
+        x: number
+        y: number
+        width: number
+        fg: { toInts(): [number, number, number, number] }
+      }
     | undefined
   if (!node) throw new Error(`text node ${id} not found`)
   return node
 }
 
-/** Collects visible text descendants; opentui-solid inserts hidden layout-slot wrappers around dynamic JSX. */
+/**
+ * Collects visible non-blank text descendants; opentui-solid inserts hidden layout-slot wrappers
+ * around dynamic JSX. Blank count placeholders are excluded here and checked via `expectBlankCount`.
+ */
 function clockTexts(view: Awaited<ReturnType<typeof testRender>>) {
   const out: string[] = []
   const visit = (child: any) => {
     if (!child || child.visible === false || child.isDestroyed) return
-    if (typeof child.plainText === "string" && child.plainText.length > 0) out.push(child.plainText)
+    if (typeof child.plainText === "string" && child.plainText.trim().length > 0) out.push(child.plainText)
     if (typeof child.getChildren === "function") {
       for (const nested of child.getChildren()) visit(nested)
     }
   }
   for (const child of clockNode(view).getChildren()) visit(child)
   return out
+}
+
+/** Asserts the mounted count node holds `columns` blank cells on screen and paints in its own slot. */
+function expectBlankCount(view: Awaited<ReturnType<typeof testRender>>, columns: number) {
+  const count = textNodeById(view, "title-messages.clock-count")
+  expect(count.plainText).toBe(" ".repeat(columns))
+  expect(count.width).toBe(columns)
+  const lines = view.captureCharFrame().split("\n")
+  const line = (lines[Math.floor(count.y)] ?? "").padEnd(count.x + count.width, " ")
+  expect(line.slice(count.x, count.x + count.width)).toBe(" ".repeat(columns))
+  expect(count.fg.toInts()).not.toEqual([40, 40, 40, 255])
 }
 
 async function clickClock(view: Awaited<ReturnType<typeof testRender>>) {
@@ -324,9 +344,9 @@ describe("title-messages plugin", () => {
       command.run()
       await settle(view)
       const expanded = view.captureCharFrame()
-      // Count stays mounted in its layout slot but fades into the background; only the icon gets the active fill.
-      expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(textNodeById(view, "title-messages.clock-count").fg.toInts()).toEqual([40, 40, 40, 255])
+      // Count stays mounted in its layout slot as blank cells; only the icon gets the active fill.
+      expect(clockTexts(view)).toEqual([HISTORY_ICON_GLYPH])
+      expectBlankCount(view, 1)
       expect(clockIconNode(view).backgroundColor.toInts()).toEqual([56, 56, 56, 255])
       expect(clockNode(view).backgroundColor.toInts()[3]).toBe(0)
       expect(expanded).toContain("2 messages")
@@ -471,9 +491,9 @@ describe("title-messages plugin", () => {
       await clickClock(view)
       await settle(view)
       const expanded = view.captureCharFrame()
-      // Count stays mounted but fades to background; icon-only slot gets the active fill.
-      expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(textNodeById(view, "title-messages.clock-count").fg.toInts()).toEqual([40, 40, 40, 255])
+      // Count stays mounted as blank cells; icon-only slot gets the active fill.
+      expect(clockTexts(view)).toEqual([HISTORY_ICON_GLYPH])
+      expectBlankCount(view, 1)
       expect(clockIconNode(view).backgroundColor.toInts()).toEqual([56, 56, 56, 255])
       expect(expanded).toContain("2 messages")
       expect(expanded).toContain("Session Messages")
@@ -508,7 +528,8 @@ describe("title-messages plugin", () => {
       // Header row click opens, second click closes.
       await view.mockMouse.click(1, 0)
       await settle(view)
-      expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
+      expect(clockTexts(view)).toEqual([HISTORY_ICON_GLYPH])
+      expectBlankCount(view, 1)
       expect(clockIconNode(view).backgroundColor.toInts()).toEqual([56, 56, 56, 255])
       expect(view.captureCharFrame()).toContain("2 messages")
       expect(view.captureCharFrame()).toContain("Search messages...")
@@ -734,8 +755,8 @@ describe("title-messages plugin", () => {
       await settle(view)
       const opened = view.captureCharFrame()
       expect(opened).toContain("First session")
-      expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(textNodeById(view, "title-messages.clock-count").fg.toInts()).toEqual([40, 40, 40, 255])
+      expect(clockTexts(view)).toEqual([HISTORY_ICON_GLYPH])
+      expectBlankCount(view, 1)
       expect(clockIconNode(view).backgroundColor.toInts()).toEqual([56, 56, 56, 255])
       expect(opened).toContain("2 messages")
       expect(opened).toContain("Search messages...")
@@ -767,8 +788,8 @@ describe("title-messages plugin", () => {
       await clickClock(view)
       await settle(view)
       const reopened = view.captureCharFrame()
-      expect(clockTexts(view)).toEqual(["2", HISTORY_ICON_GLYPH])
-      expect(textNodeById(view, "title-messages.clock-count").fg.toInts()).toEqual([40, 40, 40, 255])
+      expect(clockTexts(view)).toEqual([HISTORY_ICON_GLYPH])
+      expectBlankCount(view, 1)
       expect(reopened).toContain("2 messages")
       expect(reopened).toContain("Search messages...")
       expect(reopened).toContain("alpha old")
@@ -860,6 +881,91 @@ describe("title-messages plugin", () => {
       expect(lineWith(afterFetch, "Beta")).toContain(collapsedLabel(3))
       // The delayed label update came from the same mounted sidebar/store (no reopen, no extra fetch).
       expect(env.listCalls.filter((call) => call.sessionID === "ses_c").length).toBe(gammaCallsBefore)
+    } finally {
+      view.renderer.destroy()
+      if (typeof cleanup === "function") cleanup()
+    }
+    await Promise.resolve()
+    expect(listeners.size).toBe(0)
+  })
+
+  test("live session update from 9 to 10 messages grows the hidden count slot without remounting", async () => {
+    const created = new Date(2026, 11, 30, 9, 0, 0, 0).getTime()
+    const messages = Array.from({ length: 9 }, (_, index) =>
+      user(`m${index + 1}`, `message ${index + 1}`, created + index * 1000),
+    )
+    const { ctx, env, listeners } = makePluginCtx({
+      serverMessages: messages,
+      localMessagesBySession: { ses_1: messages },
+    })
+    const cleanup = plugin.setup(ctx)
+    const render = env.slots[0]!.render
+    const command = env.layers[0]!().commands![0]!
+    const view = await testRender(() => render({ sessionID: "ses_1" }) as never, {
+      width: 56,
+      height: 24,
+    })
+    try {
+      await tickTwice(view)
+      await tickTwice(view)
+      expect(view.captureCharFrame()).toContain(collapsedLabel(9))
+      expect(clockTexts(view)).toEqual(["9", HISTORY_ICON_GLYPH])
+      expect(listeners.size).toBe(1)
+
+      command.run()
+      await settle(view)
+      const expandedAtNine = view.captureCharFrame()
+      expect(expandedAtNine).toContain("9 messages")
+      expect(clockTexts(view)).toEqual([HISTORY_ICON_GLYPH])
+      expectBlankCount(view, 1)
+
+      // The same local/server message source gains one valid user message; a real `session.*`
+      // event makes the mounted history store merge it without remounting the sidebar entry.
+      messages.push(user("m10", "message 10", created + 9000))
+      const eventType: string = "session.message.created"
+      for (const listener of [...listeners]) {
+        listener({ details: { type: eventType } as OpenCodeEvent })
+      }
+      await tickTwice(view)
+      await tickTwice(view)
+
+      const expandedAtTen = view.captureCharFrame()
+      expect(expandedAtTen).toContain("10 messages")
+      expect(clockTexts(view)).toEqual([HISTORY_ICON_GLYPH])
+      expectBlankCount(view, 2)
+      const expandedAtTenClock = clockNode(view)
+      const expandedAtTenIcon = clockIconNode(view)
+      const expandedIconColumn = expandedAtTenIcon.x
+      const expandedIconRight = expandedAtTenIcon.x + expandedAtTenIcon.width - 1
+      const expandedClock = {
+        x: expandedAtTenClock.x,
+        width: expandedAtTenClock.width,
+        right: expandedAtTenClock.x + expandedAtTenClock.width - 1,
+      }
+
+      // Collapsing the same 10-message state restores `10 ◷` and must not move the icon or its
+      // right edge compared with the 10-message expanded layout (not the old 9-message baseline).
+      command.run()
+      await settle(view)
+      const collapsedAtTen = view.captureCharFrame()
+      expect(collapsedAtTen).toContain(collapsedLabel(10))
+      expect(clockTexts(view)).toEqual(["10", HISTORY_ICON_GLYPH])
+      const collapsedCount = textNodeById(view, "title-messages.clock-count")
+      expect(collapsedCount.plainText).toBe("10")
+      expect(collapsedCount.width).toBe(2)
+      const collapsedLines = view.captureCharFrame().split("\n")
+      const collapsedLine = (collapsedLines[Math.floor(collapsedCount.y)] ?? "").padEnd(
+        collapsedCount.x + collapsedCount.width,
+        " ",
+      )
+      expect(collapsedLine.slice(collapsedCount.x, collapsedCount.x + collapsedCount.width)).toBe("10")
+      const collapsedIcon = clockIconNode(view)
+      expect(collapsedIcon.x).toBe(expandedIconColumn)
+      expect(collapsedIcon.x + collapsedIcon.width - 1).toBe(expandedIconRight)
+      const collapsedClock = clockNode(view)
+      expect(collapsedClock.x).toBe(expandedClock.x)
+      expect(collapsedClock.width).toBe(expandedClock.width)
+      expect(collapsedClock.x + collapsedClock.width - 1).toBe(expandedClock.right)
     } finally {
       view.renderer.destroy()
       if (typeof cleanup === "function") cleanup()
